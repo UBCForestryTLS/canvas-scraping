@@ -2,6 +2,13 @@
 Python scripts to scrape midterm and syllabus data from Canvas
 ## Table of Contents
 
+- [Syllabi Scraping](#syllabi-scraping)
+    - [Limitations](#limitations)
+    - [Access](#access)
+- [Midterm Scraping](#midterm-scraping)
+    - [Limitations](#limitations-1)
+    - [Access](#access-1)
+- [Setup](#setup)
 
 ## Syllabi Scraping
 
