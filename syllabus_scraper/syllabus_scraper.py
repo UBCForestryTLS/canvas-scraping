@@ -7,25 +7,23 @@ from pathlib import Path
 from pypdf import PdfReader
 import logging
 logging.getLogger("pypdf").setLevel(logging.ERROR)
+from dotenv import load_dotenv
 
-# Canvas API URL and your access token
+load_dotenv()
+
+# Canvas API URL and account ID
 BASE_URL = "https://canvas.ubc.ca/api/v1"
-# TODO: Change token
-ACCESS_TOKEN = "INSERT TOKEN HERE"
 TOP_LEVEL_ACCOUNT_ID = "1108"
 
 # Authorization headers
-headers = {'Authorization': f'Bearer {ACCESS_TOKEN}'}
+headers = {'Authorization': f'Bearer {os.environ.get("ACCESS_TOKEN")}'}
 
-# TODO: Change term
-TERM = "202xWx"
-
+TERM = os.environ.get("COURSE_TERM")
 # Directory where files will be saved
-DOWNLOAD_DIR = f"./downloaded_syllabi_{TERM}"
-os.makedirs(DOWNLOAD_DIR, exist_ok=True)
-
-# File to save names of courses without a syllabus
-SYLLABUS_TABLE_FILENAME = f"scraped_syllabi_{TERM}.csv"
+SCRIPT_DIR = Path(__file__).resolve().parent
+DOWNLOAD_DIR = SCRIPT_DIR / f"downloaded_syllabi_{TERM}"
+DOWNLOAD_DIR.mkdir(exist_ok=True)
+SYLLABUS_TABLE_FILENAME = SCRIPT_DIR / f"scraped_syllabi_{TERM}.csv"
 
 # Get all sub-accounts recursively
 def get_sub_accounts(account_id):

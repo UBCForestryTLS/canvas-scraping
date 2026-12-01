@@ -2,22 +2,23 @@ import requests
 from datetime import datetime, timedelta
 import csv
 import re
+import os
 import logging
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from dotenv import load_dotenv
 
-# Canvas API URL and your access token
+load_dotenv()
+
+# Canvas API URL and account ID
 BASE_URL = "https://canvas.ubc.ca/api/v1"
-# TODO: Change token
-ACCESS_TOKEN = "INSERT TOKEN HERE"
 TOP_LEVEL_ACCOUNT_ID = "1108"
 
 # Authorization headers
-headers = {'Authorization': f'Bearer {ACCESS_TOKEN}'}
+headers = {'Authorization': f'Bearer {os.environ.get("ACCESS_TOKEN")}'}
 
-# TODO: Change term
-TERM = "202xWx"
+TERM = os.environ.get("COURSE_TERM")
 
 # File to save names of courses without a syllabus
 MIDTERM_TABLE_FILENAME = f"scraped_midterms_{TERM}.csv"
