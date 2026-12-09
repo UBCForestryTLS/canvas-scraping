@@ -9,6 +9,7 @@ Python scripts to scrape midterm and syllabus data from Canvas
     - [Limitations](#limitations-1)
     - [Access](#access-1)
 - [Setup](#setup)
+- [Run](#run)
 
 ## Syllabi Scraping
 
@@ -93,7 +94,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-4\. Create a `.env` file by copying `.env.example` and replace the placeholder values accordingly
+4\. Create a `.env` file by copying `.env.example` and replace the placeholder values accordingly:
 ```bash
 cp .env.example .env
 ```
@@ -102,3 +103,23 @@ cp .env.example .env
 | -------- | ----------- | --------------- |
 | `ACCESS_TOKEN` | The Canvas API access token for an **admin** account. | Token String |
 | `TERM` | The UBC term in which you want to recieve course data from. | `^(19\|20)\d{2}(S\|W[12])$`
+
+## Run
+
+To run the script, input the following into the terminal:
+### Midterm Scraper
+```bash
+cd midterm_scraper
+```
+
+```bash
+python midterm_scraper.py
+```
+### Syllabus Scraper
+```bash
+cd syllabus_scraper
+```
+
+```bash
+python syllabus_scraper.py
+```
