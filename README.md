@@ -8,6 +8,12 @@ Python scripts to scrape midterm and syllabus data from Canvas
 - [Midterm Scraping](#midterm-scraping)
     - [Limitations](#limitations-1)
     - [Access](#access-1)
+- [Final Scraping](#final-scraping)
+    - [Limitations](#limitations-2)
+    - [Access](#access-2)
+- [Announcements Scraping](#announcements-scraping)
+    - [Limitations](#limitations-3)
+    - [Access](#access-3)
 - [Setup](#setup)
 - [Run](#run)
 
@@ -73,6 +79,64 @@ The script often flags demo midterms (often using ORCA or Respondus). These data
 
 The API token provided must include admin-level Canvas access for **all** FES courses in the catalog for the required term.
 
+## Final Scraping
+
+The script captures the following info for **each** final in a course:
+- Course Code
+- Term
+- Course Title
+- Year Level
+- Instructor Names
+- Midterm Assignment Name
+- Whether or not the course has a midterm
+- Midterm Date
+- Midterm Time
+
+
+This script gets assignment and quiz data from canvas to find the final date/time using a matching keyword.
+
+The script captures the _most common_ final assignment/quiz time among student assignments as the date/time recorded.
+
+
+### Limitations
+
+If a course does not have a quiz or assignment containing "final," the script will not find a final for that course. Final assignments often are not created on Canvas before the date or even at all. In this case:
+- Manually go to the course with a missing final and check the syllabus to see if there is a final for that course.
+- Record the data manually in the table.
+
+The script records final dates **outside** of the requested term. These finals are relics of copied course data and should be discarded.
+
+The script often flags non-final exams (final assignments, final submissions, etc.). These datapoints should be discarded.
+
+
+### Access
+
+The API token provided must include admin-level Canvas access for **all** FES courses in the catalog for the required term.
+
+
+## Announcements Scraping
+
+The script captures all announcements for every course under the user's admin account.
+
+This script scrapes all announcements, and can include the following filtering parameters:
+- Announcements containing "final exam" (case insensitive)
+- Start/End date window (announcements inside this window)
+
+Relevant announcements for each course will be recorded in a corresponding Word doc with the filename containing the course code.
+
+To delete announcements from irrelevant courses, use `delete_courses.py` to delete any files that are NOT referenced in the `COURSE_CODES` parameter.
+
+
+### Limitations
+
+This script may flag announcements that do not indicate a final exam (instructors name an assignment "final exam" or reference the fact that the course "does not have a final exam"). These datapoints should be disregarded.
+
+
+### Access
+
+The API token provided must include admin-level Canvas access for **all** FES courses in the catalog for the required term.
+
+
 ## Setup
 
 1\. Clone the repo on your local machine
@@ -122,4 +186,27 @@ cd syllabus_scraper
 
 ```bash
 python syllabus_scraper.py
+```
+### Final Scraper
+```bash
+cd final_scraper
+```
+
+```bash
+python final_scraper.py
+```
+
+### Announcements Scraper
+```bash
+cd announcements_scraper
+```
+
+```bash
+python final_scraper.py
+```
+
+After running the final scraper, insert courses WITHOUT a final into `COURSE_CODES` in delete_courses.py. Once these courses are recorded, run the delete_courses script:
+
+```bash
+python delete_courses.py
 ```

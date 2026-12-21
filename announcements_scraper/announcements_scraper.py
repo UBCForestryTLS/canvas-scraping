@@ -20,6 +20,8 @@ logging.getLogger("pypdf").setLevel(logging.ERROR)
 # Canvas API URL and account ID
 BASE_URL = "https://canvas.ubc.ca"
 TOP_LEVEL_ACCOUNT_ID = "1108"
+# TODO: remove the final filter if you wish to get all announcements
+FILTER_FINALS = True
 
 # Authorization headers
 headers = {
@@ -63,7 +65,7 @@ def get_courses_in_account(account_id):
             break  # Error occurred, stop pagination
     return courses
 
-def get_announcements(course_id, start_date=None, end_date=None):
+def get_announcements(course_id, start_date=None, end_date=None, filter_finals=False):
     """
     Fetch announcements containing "final exam" for a specific course.
     
@@ -145,16 +147,17 @@ def get_announcements(course_id, start_date=None, end_date=None):
         
         announcements = filtered_announcements
 
-    filtered_announcements = []
-    for announcement in announcements:
-        if "final exam" in announcement.get('message').lower():
-            filtered_announcements.append(announcement)
-            
-    announcements = filtered_announcements
+    if filter_finals:
+        filtered_announcements = []
+        for announcement in announcements:
+            if "final exam" in announcement.get('message').lower():
+                filtered_announcements.append(announcement)
+                
+        announcements = filtered_announcements
     
     return announcements
 
-def export_course_announcements(course_id, start_date=None, end_date=None, debug_dates=False):
+def export_course_announcements(course_id, start_date=None, end_date=None, filter_finals=False, debug_dates=False):
     """Export announcements for a specific course."""
     # Get course info
     try:
@@ -169,7 +172,7 @@ def export_course_announcements(course_id, start_date=None, end_date=None, debug
     print(f"Fetching announcements for: {course_name}")
     
     # Get announcements
-    announcements = get_announcements(course_id, start_date, end_date)
+    announcements = get_announcements(course_id, start_date, end_date, filter_finals)
     
     if not announcements:
         print("No announcements found.")
@@ -298,34 +301,7 @@ def clean_html_content(html_content):
         
         return content
 
-def get_instructors(course_id):
-    url = f"{BASE_URL}/courses/{course_id}/users"
-    params = {
-        "enrollment_type[]": "teacher",
-        "include[]": "email"
-    }
-    instructors = []
 
-    while url:
-        response = requests.get(url, headers=headers, params=params)
-        instructors.extend(response.json())
-        url = response.links.get("next", {}).get("url")
-        params = None
-    names = ""
-    if instructors:
-        for instructor in instructors:
-            names += str(instructor.get('name'))
-            names += ", "
-    return names.rstrip(", ")
-
-def remove_term(course_code):
-    """Removed Term from course code to isolate"""
-    return course_code.rsplit(' ', 1)[0]
-
-def get_year(course_code):
-    """Get year from course code"""
-    n = re.search(r"\d", course_code)
-    return n.group() if n else ""
     
 
 # Main function to get the latest syllabus for all courses in the main account and sub-accounts
@@ -357,8 +333,7 @@ def main():
                 print(f"Searching for announcements in course: {course_name} (Course ID: {course_id})")
             
                 # Get all exams in the course
-                export_course_announcements(course_id)
-                
+                export_course_announcements(course_id, filter_finals=FILTER_FINALS)
                 print("\n" + "="*80 + "\n")
 
     # Print the total number of courses searched
